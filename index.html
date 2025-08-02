@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zebra Device Management - UX Case Study</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #1a1a2e;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .presentation-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2b2d42;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            padding: 60px 80px;
+            background: #2b2d42;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Decorative Elements */
+        .slide::before {
+            content: '';
+            position: absolute;
+            bottom: -10%;
+            right: -10%;
+            width: 40%;
+            height: 40%;
+            background: radial-gradient(circle, rgba(255, 134, 47, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .slide::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -10%;
+            width: 35%;
+            height: 35%;
+            background: radial-gradient(circle, rgba(255, 134, 47, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 4em;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #ff862f;
+            line-height: 1.1;
+        }
+
+        h2 {
+            font-size: 3em;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #ff862f;
+            line-height: 1.2;
+        }
+
+        h3 {
+            font-size: 1.8em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+
+        h4 {
+            font-size: 1.3em;
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .subtitle {
+            font-size: 1.6em;
+            color: #e0e0e0;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .description {
+            font-size: 1.15em;
+            line-height: 1.8;
+            color: #d0d0d0;
+            margin-bottom: 25px;
+            font-weight: 300;
+        }
+
+        /* Header Info */
+        .slide-header {
+            position: absolute;
+            top: 40px;
+            left: 80px;
+            right: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            color: #a0a0a0;
+            font-weight: 300;
+        }
+
+        .company-name {
+            font-weight: 400;
+        }
+
+        .date-info {
+            text-align: right;
+        }
+
+        /* Slide 1 Specific */
+        .title-slide {
+            justify-content: center;
+            position: relative;
+        }
+
+        .title-slide::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle at bottom right, rgba(255, 134, 47, 0.15) 0%, transparent 60%);
+            border-radius: 50%;
+        }
+
+        .title-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+        }
+
+        .orange-accent {
+            display: inline-block;
+            width: 60px;
+            height: 6px;
+            background: #ff862f;
+            margin-bottom: 30px;
+        }
+
+        .project-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .info-item {
+            border-left: 3px solid #ff862f;
+            padding-left: 20px;
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            font-size: 1.1em;
+            color: #ffffff;
+            font-weight: 400;
+        }
+
+        /* Content Cards */
+        .content-section {
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .problem-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 35px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #ff862f;
+        }
+
+        .problem-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 3em;
+            font-weight: 700;
+            color: rgba(255, 134, 47, 0.1);
+        }
+
+        /* Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, rgba(255, 134, 47, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+            border: 1px solid rgba(255, 134, 47, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 134, 47, 0.1);
+        }
+
+        .metric-value {
+            font-size: 3em;
+            font-weight: 700;
+            color: #ff862f;
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            color: #a0a0a0;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-change {
+            display: inline-block;
+            background: rgba(255, 134, 47, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #ff862f;
+            font-weight: 500;
+        }
+
+        /* Research Cards */
+        .research-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .method-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .method-card:hover {
+            background: rgba(255, 134, 47, 0.05);
+            border-color: rgba(255, 134, 47, 0.3);
+        }
+
+        .method-stat {
+            font-size: 2em;
+            font-weight: 700;
+            color: #ff862f;
+            margin-bottom: 10px;
+        }
+
+        /* Insights */
+        .insight-card {
+            background: linear-gradient(135deg, rgba(255, 134, 47, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border-left: 4px solid #ff862f;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .insight-quote {
+            font-size: 1.3em;
+            font-style: italic;
+            color: #e0e0e0;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .quote-source {
+            color: #888;
+            font-size: 0.95em;
+        }
+
+        /* Solutions */
+        .solution-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 35px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .solution-number-large {
+            font-size: 5em;
+            font-weight: 700;
+            color: rgba(255, 134, 47, 0.15);
+            position: absolute;
+            top: -20px;
+            right: 30px;
+        }
+
+        .solution-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Validation Results */
+        .results-container {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 30px;
+        }
+
+        .result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 1.2em;
+            color: #e0e0e0;
+        }
+
+        .result-values {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .before-value {
+            color: #888;
+            text-decoration: line-through;
+        }
+
+        .arrow {
+            color: #ff862f;
+            font-size: 1.5em;
+        }
+
+        .after-value {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #ff862f;
+        }
+
+        /* Lists */
+        ul {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        li {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 15px;
+            line-height: 1.8;
+            color: #d0d0d0;
+        }
+
+        li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #ff862f;
+            font-weight: bold;
+        }
+
+        /* Navigation */
+        .navigation {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 134, 47, 0.2);
+            border-color: #ff862f;
+            transform: translateY(-2px);
+        }
+
+        /* Progress Indicator */
+        .progress-dots {
+            position: fixed;
+            bottom: 40px;
+            right: 80px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dot.active {
+            background: #ff862f;
+            transform: scale(1.3);
+        }
+
+        /* Scrollbar */
+        .slide::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .slide::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .slide::-webkit-scrollbar-thumb {
+            background: rgba(255, 134, 47, 0.5);
+            border-radius: 4px;
+        }
+
+        /* Thank You Slide */
+        .thank-you-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .thank-you-slide h1 {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .contact-links {
+            margin-top: 50px;
+            display: flex;
+            gap: 30px;
+        }
+
+        .contact-link {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+            border-radius: 30px;
+            color: #ff862f;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .contact-link:hover {
+            background: rgba(255, 134, 47, 0.2);
+            border-color: #ff862f;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 30px;
+            }
+            
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            h2 {
+                font-size: 2em;
+            }
+            
+            .research-methods {
+                grid-template-columns: 1fr;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Progress Dots -->
+        <div class="progress-dots">
+            <span class="dot active" onclick="goToSlide(1)"></span>
+            <span class="dot" onclick="goToSlide(2)"></span>
+            <span class="dot" onclick="goToSlide(3)"></span>
+            <span class="dot" onclick="goToSlide(4)"></span>
+            <span class="dot" onclick="goToSlide(5)"></span>
+            <span class="dot" onclick="goToSlide(6)"></span>
+            <span class="dot" onclick="goToSlide(7)"></span>
+            <span class="dot" onclick="goToSlide(8)"></span>
+            <span class="dot" onclick="goToSlide(9)"></span>
+        </div>
+
+        <!-- Slide 1: Title -->
+        <div class="slide active title-slide">
+            <div class="slide-header">
+                <span class="company-name">Zebra Technologies</span>
+                <span class="date-info">UX Case Study • 2024</span>
+            </div>
+            
+            <div class="title-content">
+                <div class="orange-accent"></div>
+                <h1>Redesigning Enterprise Device Management</h1>
+                <p class="subtitle">Transforming complex workflows into intuitive, AI-powered experiences</p>
+                
+                <div class="project-info">
+                    <div class="info-item">
+                        <div class="info-label">Role</div>
+                        <div class="info-value">Lead UX Designer</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Duration</div>
+                        <div class="info-value">6 Months</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Impact</div>
+                        <div class="info-value">$3.2M Annual Savings</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Team</div>
+                        <div class="info-value">6 Cross-functional Members</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Problem Statement -->
+        <div class="slide">
+            <div class="slide-header">
+                <span class="company-name">Zebra Technologies</span>
+                <span class="date-info">Problem Statement</span>
+            </div>
+            
+            <h2>The Challenge</h2>
+            <p class="description">
+                Enterprise IT teams managing thousands of devices were struggling with an outdated, 
+                complex interface that turned simple tasks into time-consuming ordeals.
+            </p>
+            
+            <div class="content-section">
+                <div class="problem-card">
+                    <span class="card-number">01</span>
+                    <h3>Complex Onboarding</h3>
+                    <p class="description">
+                        New deployments required navigating 47 configuration screens with no guidance, 
+                        taking 18 minutes per device - 3x the industry standard.
+                    </p>
+                    <div style="margin-top: 20px; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <p style="font-style: italic; color: #ff862f;">
+                            "I spent 3 days configuring 50 devices. The documentation was 200 pages."
+                        </p>
+                        <p style="font-size: 0.9em; color: #888; margin-top: 10px;">
+                            — Senior IT Manager, Retail Chain
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="problem-card">
+                    <span class="card-number">02</span>
+                    <h3>Reactive Monitoring</h3>
+                    <p class="description">
+                        Device failures discovered only after operational disruption, causing 
+                        average downtime of 4.2 hours and $8,400 in lost productivity per incident.
+                    </p>
+                </div>
+                
+                <div class="problem-card">
+                    <span class="card-number">03</span>
+                    <h3>Inefficient Workflows</h3>
+                    <p class="description">
+                        Common tasks required 7-12 clicks through nested menus, resulting in 
+                        32% task abandonment and 160 monthly support tickets.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Research & Insights -->
+        <div class="slide">
+            <div class="slide-header">
+                <span class="company-name">Zebra Technologies</span>
+                <span class="date-info">Research & Insights</span>
+            </div>
+            
+            <h2>Research Approach</h2>
+            <p class="description">
+                Combined qualitative user research with quantitative data analysis to uncover 
+                actionable insights and validate design decisions.
+            </p>
+            
+            <div class="research-methods">
+                <div class="method-card">
+                    <div class="method-stat">12</div>
+                    <h4>User Interviews</h4>
+                    <p>In-depth sessions with IT admins across logistics, retail, and healthcare sectors</p>
+                </div>
+                
+                <div class="method-card">
+                    <div class="method-stat">2,400</div>
+                    <h4>Support Tickets Analyzed</h4>
+                    <p>Used NLP to categorize pain points and identify recurring usability issues</p>
+                </div>
+                
+                <div class="method-card">
+                    <div class="method-stat">3 Days</div>
+                    <h4>Field Observation</h4>
+                    <p>Contextual inquiry in warehouses and hospitals documenting real usage</p>
+                </div>
+                
+                <div class="method-card">
+                    <div class="method-stat">87%</div>
+                    <h4>Prediction Accuracy</h4>
+                    <p>AI analysis revealed device failures detectable 72 hours in advance</p>
+                </div>
+            </div>
+            
+            <div class="content-section" style="margin-top: 40px;">
+                <h3>Key Insights</h3>
+                <div class="insight-card">
+                    <p class="insight-quote">
+                        "I don't need beautiful graphs. I need to know which devices 
+                        will fail tomorrow and what to do about it."
+                    </p>
+                    <p class="quote-source">— IT Manager, Fortune 500 Logistics</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Design Solutions -->
+        <div class="slide">
+            <div class="slide-header">
+                <span class="company-name">Zebra Technologies</span>
+                <span class="date-info">Design Solutions</span>
+            </div>
+            
+            <h2>Solutions</h2>
+            <p class="description">
+                Four interconnected solutions that transformed how teams interact with the platform, 
+                validated through iterative testing with real users.
+            </p>
+            
+            <div class="solution-card">
+                <span class="solution-number-large">1</span>
+                <div class="solution-content">
+                    <h3>Task-Based Navigation</h3>
+                    <p class="description">
+                        Restructured from feature-based to action-oriented navigation with verbs like 
+                        "Locate Device" and "Update Firmware," reducing task initiation time by 40%.
+                    </p>
+                    <ul>
+                        <li>Reduced navigation depth from 5 to 3 levels</li>
+                        <li>Predictive search for 200+ actions</li>
+                        <li>Role-based quick actions</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="solution-card">
+                <span class="solution-number-large">2</span>
+                <div class="solution-content">
+                    <h3>AI-Powered Predictive Insights</h3>
+                    <p class="description">
+                        Machine learning analyzes device telemetry to surface actionable insights 
+                        before issues impact operations, reducing MTTR by 65%.
+                    </p>
+                    <ul>
+                        <li>3-tier severity alerts based on business impact</li>
+                        <li>One-click remediation for 80% of issues</li>
+                        <li>Confidence indicators to build trust</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Validation & Metrics -->
+        <div class="slide">
+            <div class="slide-header">
+                <span class="company-name">Zebra Technologies</span>
+                <span class="date-info">Results & Impact</span>
+            </div>
+            
+            <h2>Validation & Metrics</h2>
+            <p class="description">
+                6-month phased rollout with 2,847 participants managing 127K devices across 15 enterprises
+            </p>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">40%</div>
+                    <div class="metric-label">Faster Onboarding</div>
+                    <div class="metric-change">18 min → 11 min</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-value">27.5%</div>
+                    <div class="metric-label">Fewer Support Tickets</div>
+                    <div class="metric-change">160 → 116/month</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-value">91%</div>
+                    <div class="metric-label">Task Success Rate</div>
+                    <div class="metric-change">↑ 23% improvement</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-value">+20</div>
+                    <div class="metric-label">NPS Score Increase</div>
+                    <div class="metric-change">+12 → +32</div>
+                </div>
+            </div>
+            
+            <div class="results-container">
+                <h3>Business Impact</h3>
+                <div class="result-item">
+                    <span class="result-label">Annual Savings per Enterprise</span>
+                    <span class="result-values">
+                        <span class="arrow">→</span>
+                        <span class="after-value">$3.2M</span>
+                    </span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Device Failures Prevented</span>
+                    <span class="result-values">
+                        <span class="arrow">→</span>
+                        <span class="after-value">87%</span>
+                    </span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">IT Admin Time Saved Weekly</span>
+                    <span class="result-values">
+                        <span class="arrow">→</span>
+                        <span class="after-value">4.5 hours</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Design System -->
+        <div class="slide">
+            <div class="slide-header">
+                <span class="company-name">Zebra Technologies</span>
+                <span class="date-info">Design System & Handoff</span>
+            </div>
+            
+            <h2>Design System</h2>
+            <p class="description">
+                Created a comprehensive component library and documentation enabling seamless 
+                collaboration between design and engineering teams.
+            </p>
+            
+            <div class="content-section">
+                <div class="problem-card">
+                    <h3>Component Architecture</h3>
+                    <p class="description">
+                        47 reusable components with multiple states and variants, 
+                        documented with live code examples in Storybook.
+                    </p>
+                    <div class="metrics-grid" style="margin-top: 20px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 2.5em; color: #ff862f; font-weight: 700;">12</div>
+                            <div style="color: #888; font-size: 0.9em;">Alert Variants</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2.5em; color: #ff862f; font-weight: 700;">8</div>
+                            <div style="color: #888; font-size: 0.9em;">Device States</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2.5em; color: #ff862f; font-weight: 700;">6</div>
+                            <div style="color: #888; font-size: 0.9em;">Button Sizes</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="problem-card">
+                    <h3>Device-Specific Specs</h3>
+                    <ul>
+                        <li><strong>TC-Series:</strong> 4.3" to 6" screens, resistive touch optimization</li>
+                        <li><strong>ET-Series:</strong> 8" to 10.1" tablets, multi-touch gestures</li>
+                        <li><strong>MC-Series:</strong> Mobile computers, one-handed operation</li>
+                    </ul>
+                </div>
+                
+                <div class="problem-card">
+                    <h3>Accessibility & Compliance</h3>
+                    <ul>
+                        <li>WCAG 2.1 AA compliance across all components</li>
+                        <li>RTL language support for global deployments</li>
+                        <li>High contrast mode for outdoor visibility</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Stakeholder Engagement -->
+        <div class="slide">
+            <div class="slide-header">
+                <span class="company-name">Zebra Technologies</span>
+                <span class="date-info">Stakeholder Engagement</span>
+            </div>
+            
+            <h2>Collaboration</h2>
+            <p class="description">
+                Success required close partnership with multiple teams and continuous 
+                alignment with business objectives.
+            </p>
+            
+            <div class="content-section">
+                <div class="problem-card">
+                    <h3>Cross-functional Partnership</h3>
+                    <p class="description">Weekly design reviews and sprint planning with:</p>
+                    <ul>
+                        <li>Product Management - Feature prioritization and roadmap alignment</li>
+                        <li>Engineering - Technical feasibility and implementation planning</li>
+                        <li>Customer Success - User feedback and adoption strategies</li>
+                        <li>Data Science - ML model integration and insights</li>
+                    </ul>
+                </div>
+                
+                <div class="problem-card">
+                    <h3>Executive Presentations</h3>
+                    <p class="description">
+                        Regular updates to C-suite stakeholders demonstrating ROI and user impact through:
+                    </p>
+                    <ul>
+                        <li>Interactive prototypes showcasing key workflows</li>
+                        <li>User testimonial videos from pilot customers</li>
+                        <li>Metrics dashboards tracking adoption and satisfaction</li>
+                    </ul>
+                </div>
+                
+                <div class="insight-card">
+                    <p class="insight-quote">
+                        "This redesign transformed our product from a necessary evil to a competitive advantage. 
+                        Our customers are now asking what else we can help them optimize."
+                    </p>
+                    <p class="quote-source">— VP of Product, Zebra Technologies</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Reflection -->
+        <div class="slide">
+            <div class="slide-header">
+                <span class="company-name">Zebra Technologies</span>
+                <span class="date-info">Reflection & Next Steps</span>
+            </div>
+            
+            <h2>Key Learnings</h2>
+            
+            <div class="content-section">
+                <div class="problem-card">
+                    <h3>Design Philosophy</h3>
+                    <ul>
+                        <li>Focus on <strong>actionable tasks</strong>, not just data visualization</li>
+                        <li>UX is about enabling teams to <strong>act faster</strong> and reduce friction</li>
+                        <li>AI should <strong>augment human decision-making</strong>, not replace it</li>
+                        <li>Field research reveals insights that interviews alone miss</li>
+                    </ul>
+                </div>
+                
+                <div class="problem-card">
+                    <h3>Technical Innovations</h3>
+                    <ul>
+                        <li>Offline-first architecture crucial for field operations</li>
+                        <li>Progressive disclosure manages complexity without overwhelming users</li>
+                        <li>Industry-specific defaults dramatically improve onboarding</li>
+                        <li>Predictive analytics must be transparent to build trust</li>
+                    </ul>
+                </div>
+                
+                <div class="problem-card" style="background: linear-gradient(135deg, rgba(255, 134, 47, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);">
+                    <h3>Next Steps at HPE Aruba</h3>
+                    <p class="description">Applying these learnings to network management:</p>
+                    <ul>
+                        <li><strong>Multi-tenant Network Views</strong> for enterprise-scale management</li>
+                        <li><strong>Predictive UX</strong> extended to network health monitoring</li>
+                        <li><strong>AI-driven insights</strong> for proactive infrastructure optimization</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Thank You -->
+        <div class="slide thank-you-slide">
+            <div class="slide-header">
+                <span class="company-name">Zebra Technologies</span>
+                <span class="date-info">Thank You</span>
+            </div>
+            
+            <div>
+                <div class="orange-accent" style="margin: 0 auto 30px;"></div>
+                <h1>Thank You</h1>
+                <p class="subtitle">Questions?</p>
+                
+                <div class="contact-links">
+                    <a href="#" class="contact-link">Email</a>
+                    <a href="#" class="contact-link">LinkedIn</a>
+                    <a href="#" class="contact-link">Portfolio</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" onclick="previousSlide()">← Previous</button>
+            <button class="nav-btn" onclick="nextSlide()">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 9;
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide - 1);
+            });
+        }
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            
+            if (n > totalSlides) currentSlide = 1;
+            if (n < 1) currentSlide = totalSlides;
+            
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[currentSlide - 1].classList.add('active');
+            
+            updateDots();
+        }
+
+        function nextSlide() {
+            currentSlide++;
+            showSlide(currentSlide);
+        }
+
+        function previousSlide() {
+            currentSlide--;
+            showSlide(currentSlide);
+        }
+
+        function goToSlide(n) {
+            currentSlide = n;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+        });
+
+        // Touch navigation
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) nextSlide();
+            if (touchEndX > touchStartX + 50) previousSlide();
+        }
+    </script>
+</body>
+</html>
